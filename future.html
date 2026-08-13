@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>You Don't Have To Be Okay</title>
+    <style>
+        /* ─── RESET & BASE ─── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0a12;
+            color: #d4d4e8;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+        /* ─── CANVAS LAYER ─── */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        /* ─── UI LAYER ─── */
+        #ui {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 700px;
+            padding: 30px 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            transition: opacity 1.2s ease;
+            opacity: 0;
+            animation: fadeIn 2s ease 0.5s forwards;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        /* ─── SCREENS ─── */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            animation: screenFade 0.8s ease forwards;
+        }
+        .screen.active {
+            display: flex;
+        }
+        @keyframes screenFade {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        /* ─── TYPOGRAPHY ─── */
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 400;
+            letter-spacing: 2px;
+            color: #f0ecf0;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+        h2 {
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            color: #c8c4dc;
+            margin-bottom: 16px;
+        }
+        .sub {
+            font-size: 1.1rem;
+            opacity: 0.7;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 300;
+        }
+        .body-text {
+            font-size: 1.2rem;
+            line-height: 1.9;
+            max-width: 500px;
+            opacity: 0.9;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+        .body-text strong {
+            color: #d4b8ff;
+            font-weight: 400;
+        }
+        .small-text {
+            font-size: 0.95rem;
+            opacity: 0.6;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 300;
+            margin-top: 10px;
+        }
+        /* ─── BUTTONS ─── */
+        .btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #d4d4e8;
+            padding: 14px 38px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 300;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(4px);
+            margin: 6px 0;
+            min-width: 200px;
+        }
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(180, 150, 255, 0.3);
+            transform: scale(1.02);
+            box-shadow: 0 0 40px rgba(100, 80, 200, 0.08);
+        }
+        .btn-primary {
+            background: rgba(160, 130, 255, 0.12);
+            border-color: rgba(160, 130, 255, 0.2);
+        }
+        .btn-primary:hover {
+            background: rgba(160, 130, 255, 0.2);
+            border-color: rgba(160, 130, 255, 0.4);
+        }
+        .btn-small {
+            padding: 10px 24px;
+            font-size: 0.85rem;
+            min-width: auto;
+        }
+        .btn-icon {
+            font-size: 1.6rem;
+            padding: 14px 22px;
+            min-width: auto;
+            background: transparent;
+            border-color: transparent;
+        }
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+        .btn-soft {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.04);
+            padding: 12px 28px;
+        }
+        /* ─── BREATHING CIRCLE ─── */
+        #breath-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+        }
+        #breath-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(160, 130, 255, 0.15), rgba(80, 60, 160, 0.05));
+            border: 1px solid rgba(160, 130, 255, 0.15);
+            transition: transform 4s ease-in-out;
+            box-shadow: 0 0 80px rgba(100, 80, 200, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.4);
+            font-family: 'Segoe UI', sans-serif;
+        }
+        #breath-circle.inhale {
+            transform: scale(1.5);
+            border-color: rgba(160, 130, 255, 0.3);
+            box-shadow: 0 0 120px rgba(100, 80, 200, 0.1);
+        }
+        #breath-circle.exhale {
+            transform: scale(1);
+            border-color: rgba(160, 130, 255, 0.08);
+            box-shadow: 0 0 40px rgba(100, 80, 200, 0.02);
+        }
+        /* ─── HUG HEARTS ─── */
+        #hearts-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+            height: 80px;
+            align-items: center;
+        }
+        .heart {
+            font-size: 2.8rem;
+            transition: all 3s ease-in-out;
+            opacity: 0.6;
+        }
+        .heart.moving {
+            transform: translateX(0px);
+            opacity: 1;
+        }
+        .heart.left {
+            transform: translateX(-30px);
+        }
+        .heart.right {
+            transform: translateX(30px);
+        }
+        .heart.together {
+            transform: translateX(0px) scale(1.2);
+            opacity: 1;
+        }
+        /* ─── REMINDERS CARDS ─── */
+        #reminder-box {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 0;
+        }
+        .reminder-text {
+            font-size: 1.3rem;
+            opacity: 0.8;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 300;
+            animation: fadeUp 0.6s ease forwards;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 0.8; transform: translateY(0); }
+        }
+        /* ─── NOTES / CARDS ─── */
+        .note-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 30px 40px;
+            margin: 10px 0;
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(4px);
+        }
+        .note-card p {
+            font-size: 1.1rem;
+            line-height: 2;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 300;
+            opacity: 0.8;
+        }
+        .note-card .num {
+            color: rgba(160, 130, 255, 0.4);
+            font-weight: 300;
+            margin-right: 10px;
+        }
+        /* ─── AUDIO WAVEFORM ─── */
+        #waveform {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 40px;
+            margin: 16px 0;
+        }
+        .wave-bar {
+            width: 4px;
+            background: rgba(160, 130, 255, 0.3);
+            border-radius: 4px;
+            transition: height 0.15s ease;
+        }
+        .wave-bar.active {
+            background: rgba(160, 130, 255, 0.7);
+        }
+        /* ─── AMBIENT GRID ─── */
+        .ambient-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .ambient-btn {
+            padding: 10px 22px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            background: rgba(255, 255, 255, 0.02);
+            color: #d4d4e8;
+            cursor: pointer;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 300;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        .ambient-btn:hover,
+        .ambient-btn.active {
+            background: rgba(160, 130, 255, 0.1);
+            border-color: rgba(160, 130, 255, 0.2);
+        }
+        /* ─── SECRET STAR ─── */
+        #secret-star {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            font-size: 1.2rem;
+            opacity: 0.15;
+            cursor: pointer;
+            z-index: 50;
+            transition: 0.4s;
+            background: none;
+            border: none;
+            color: #d4d4e8;
+        }
+        #secret-star:hover {
+            opacity: 0.5;
+            transform: scale(1.2);
+        }
+        /* ─── SLEEP OVERLAY ─── */
+        #sleep-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a12;
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 4s ease;
+            opacity: 0;
+        }
+        #sleep-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        #sleep-overlay h2 {
+            font-size: 2.4rem;
+            font-weight: 300;
+            letter-spacing: 4px;
+            color: #f0ecf0;
+        }
+        #sleep-overlay p {
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 300;
+            opacity: 0.5;
+            margin-top: 20px;
+            font-size: 1rem;
+            letter-spacing: 2px;
+        }
+        /* ─── SCROLLBAR ─── */
+        ::-webkit-scrollbar { width: 0; }
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.6rem; }
+            .body-text { font-size: 1rem; padding: 0 10px; }
+            .btn { min-width: 160px; padding: 12px 24px; }
+            #breath-container { width: 150px; height: 150px; }
+            .note-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── CANVAS ─── -->
+    <div id="canvas-container"></div>
+
+    <!-- ─── UI ─── -->
+    <div id="ui">
+
+        <!-- SCREEN: OPENING -->
+        <div id="screen-opening" class="screen active">
+            <h1>hey, bab.</h1>
+            <p class="body-text" style="font-size:1.4rem; opacity:0.6; margin-top:-6px;">you don't have to be okay right now.</p>
+            <div style="margin-top:40px;">
+                <button class="btn btn-primary" onclick="goToScreen('breath')">stay here for a while →</button>
+            </div>
+            <p class="small-text" style="margin-top:40px;">✦</p>
+        </div>
+
+        <!-- SCREEN: BREATHING -->
+        <div id="screen-breath" class="screen">
+            <h2 style="font-size:1.6rem; font-weight:300;">you don't have to fix anything tonight.</h2>
+            <p class="body-text" style="font-size:1rem;">you don't have to explain everything.<br>you don't have to pretend you're okay.</p>
+            <p class="body-text" style="font-size:0.9rem; opacity:0.5; margin-top:-6px;">just breathe with me for a little while.</p>
+
+            <div id="breath-container">
+                <div id="breath-circle">breathe in...</div>
+            </div>
+
+            <div style="margin-top:20px;">
+                <button class="btn btn-small btn-soft" onclick="goToScreen('choose')">see? you made it through another breath. ❤️</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: CHOOSE -->
+        <div id="screen-choose" class="screen">
+            <h2 style="font-size:1.6rem; font-weight:300;">what do you need right now?</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:20px;">
+                <button class="btn btn-small" onclick="goToScreen('hug')">🫂 I need a hug</button>
+                <button class="btn btn-small" onclick="goToScreen('reassurance')">💗 I need reassurance</button>
+                <button class="btn btn-small" onclick="goToScreen('overwhelmed')">😭 I'm overwhelmed</button>
+                <button class="btn btn-small" onclick="goToScreen('sleep')">😴 I just want to sleep</button>
+            </div>
+            <div style="margin-top:30px;">
+                <button class="btn btn-small btn-soft" onclick="goToScreen('ambient')">🎧 just listen →</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: HUG -->
+        <div id="screen-hug" class="screen">
+            <h2 style="font-size:1.8rem; font-weight:300;">come here.</h2>
+            <p class="body-text" style="font-size:1rem;">you don't need to say anything.<br>just imagine me holding you for a little while.</p>
+            <div id="hearts-container">
+                <span class="heart left" id="heart-left">💜</span>
+                <span class="heart right" id="heart-right">💜</span>
+            </div>
+            <button class="btn btn-small btn-soft" onclick="moveHeartsTogether()">stay in the hug</button>
+            <button class="btn btn-small" style="margin-top:12px;" onclick="goToScreen('choose')">← back</button>
+        </div>
+
+        <!-- SCREEN: REASSURANCE -->
+        <div id="screen-reassurance" class="screen">
+            <div class="note-card">
+                <p>whatever is making your mind feel heavy right now,<br>you don't have to figure everything out tonight.</p>
+                <p>you're allowed to be tired.<br>you're allowed to feel overwhelmed.<br>you're allowed to have a bad day.</p>
+                <p style="color:#d4b8ff; font-size:1.2rem;">you are still loved.</p>
+            </div>
+            <button class="btn btn-small btn-soft" onclick="goToScreen('choose')">I understand ❤️</button>
+        </div>
+
+        <!-- SCREEN: OVERWHELMED -->
+        <div id="screen-overwhelmed" class="screen">
+            <h2 style="font-size:1.8rem; font-weight:300;">okay.</h2>
+            <p class="body-text" style="font-size:1rem;">let's make everything smaller.</p>
+            <p class="body-text" style="font-size:0.9rem; opacity:0.5;">don't think about tomorrow.<br>don't think about next week.<br>don't think about everything at once.</p>
+            <p class="body-text" style="font-size:0.9rem; opacity:0.6;">just this moment.<br>breathe. drink some water. rest.</p>
+            <p style="font-size:0.9rem; opacity:0.4; margin-bottom:10px;">one thing at a time, bab.</p>
+            <button class="btn btn-small btn-soft" onclick="showRandomReminder()">one thing at a time →</button>
+            <div id="reminder-box" style="margin-top:16px; min-height:60px;">
+                <span class="reminder-text" id="reminder-text"></span>
+            </div>
+            <button class="btn btn-small" style="margin-top:12px;" onclick="goToScreen('choose')">← back</button>
+        </div>
+
+        <!-- SCREEN: SLEEP -->
+        <div id="screen-sleep" class="screen">
+            <h2 style="font-size:2rem; font-weight:300;">🌙 sleep mode activated.</h2>
+            <p class="body-text" style="font-size:1rem;">no more worrying tonight.<br>whatever needs to be solved can wait until tomorrow.</p>
+            <p class="body-text" style="font-size:0.9rem; opacity:0.5;">rest your eyes. get comfortable. breathe slowly.</p>
+            <p style="font-size:1.2rem; opacity:0.6; margin-top:10px;">goodnight, bab.</p>
+            <button class="btn btn-small btn-soft" onclick="triggerSleep()">🌙 rest now</button>
+            <button class="btn btn-small" style="margin-top:12px;" onclick="goToScreen('choose')">← back</button>
+        </div>
+
+        <!-- SCREEN: AMBIENT -->
+        <div id="screen-ambient" class="screen">
+            <h2 style="font-size:1.6rem; font-weight:300;">just listen.</h2>
+            <p class="sub" style="font-size:0.8rem;">you don't have to do anything.</p>
+            <div class="ambient-grid">
+                <button class="ambient-btn" data-sound="rain">🌧️ Rain</button>
+                <button class="ambient-btn" data-sound="ocean">🌊 Ocean</button>
+                <button class="ambient-btn" data-sound="fire">🔥 Fireplace</button>
+                <button class="ambient-btn" data-sound="night">🌌 Night</button>
+            </div>
+            <div style="margin:20px 0; width:200px;">
+                <input type="range" min="0" max="1" step="0.05" value="0.5" id="volume-slider" style="width:100%; background:transparent; accent-color:#d4b8ff;" />
+                <p style="font-size:0.7rem; opacity:0.3; margin-top:4px;">volume</p>
+            </div>
+            <div style="display:flex; gap:16px; flex-wrap:wrap; justify-content:center;">
+                <button class="btn btn-small btn-soft" onclick="goToScreen('notes')">📝 things i want you to remember</button>
+                <button class="btn btn-small btn-soft" onclick="goToScreen('tomorrow')">🌱 tomorrow →</button>
+            </div>
+            <button class="btn btn-small" style="margin-top:12px;" onclick="goToScreen('choose')">← back</button>
+        </div>
+
+        <!-- SCREEN: NOTES -->
+        <div id="screen-notes" class="screen">
+            <h2 style="font-size:1.4rem; font-weight:300;">things i want you to remember</h2>
+            <div class="note-card" style="text-align:left;">
+                <p><span class="num">01</span> you don't have to earn my love by being okay all the time.</p>
+                <p><span class="num">02</span> your bad days don't make you difficult to love.</p>
+                <p><span class="num">03</span> resting isn't wasting time.</p>
+                <p><span class="num">04</span> you are allowed to ask for help.</p>
+                <p><span class="num">05</span> you don't have to handle everything alone.</p>
+                <p style="color:#d4b8ff;"><span class="num">06</span> even when you don't feel like yourself,<br>you're still my favorite person.</p>
+            </div>
+            <button class="btn btn-small btn-soft" onclick="goToScreen('ambient')">← back</button>
+        </div>
+
+        <!-- SCREEN: TOMORROW -->
+        <div id="screen-tomorrow" class="screen">
+            <h2 style="font-size:1.8rem; font-weight:300;">tonight is for resting.</h2>
+            <p class="body-text" style="font-size:1rem;">tomorrow is another day.</p>
+            <p class="body-text" style="font-size:0.9rem; opacity:0.5;">you don't have to know how everything will turn out.<br>just make it to tomorrow with me.</p>
+            <button class="btn btn-primary" onclick="goToScreen('final')">i'll see you tomorrow →</button>
+        </div>
+
+        <!-- SCREEN: FINAL -->
+        <div id="screen-final" class="screen">
+            <h2 style="font-size:2.4rem; font-weight:300;">good. ❤️</h2>
+            <p style="font-size:1.4rem; opacity:0.5; margin-top:10px;">now go rest.</p>
+            <p class="small-text" style="margin-top:40px;">✦ ✦ ✦</p>
+        </div>
+
+    </div>
+
+    <!-- ─── SECRET STAR ─── -->
+    <button id="secret-star" onclick="revealSecret()">✦</button>
+
+    <!-- ─── SLEEP OVERLAY ─── -->
+    <div id="sleep-overlay">
+        <h2>🌙 resting...</h2>
+        <p>goodnight, bab.</p>
+    </div>
+
+    <!-- ─── SCRIPTS ─── -->
+    <script>
+        // ─── SCREEN NAV ───
+        function goToScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById('screen-' + id);
+            if (target) {
+                target.classList.add('active');
+                // re-trigger animations
+                if (id === 'breath') startBreathing();
+                if (id === 'hug') resetHearts();
+            }
+        }
+
+        // ─── BREATHING ───
+        let breathInterval = null;
+
+        function startBreathing() {
+            const circle = document.getElementById('breath-circle');
+            let phase = 0; // 0 = inhale, 1 = exhale
+            if (breathInterval) clearInterval(breathInterval);
+            circle.classList.remove('inhale', 'exhale');
+            circle.textContent = 'breathe in...';
+            circle.classList.add('inhale');
+            breathInterval = setInterval(() => {
+                if (phase === 0) {
+                    circle.classList.remove('inhale');
+                    circle.classList.add('exhale');
+                    circle.textContent = 'breathe out...';
+                    phase = 1;
+                } else {
+                    circle.classList.remove('exhale');
+                    circle.classList.add('inhale');
+                    circle.textContent = 'breathe in...';
+                    phase = 0;
+                }
+            }, 4500);
+        }
+        // start breathing if screen is active
+        document.addEventListener('DOMContentLoaded', () => {
+            if (document.getElementById('screen-breath').classList.contains('active')) {
+                startBreathing();
+            }
+        });
+
+        // ─── HUG HEARTS ───
+        function resetHearts() {
+            const left = document.getElementById('heart-left');
+            const right = document.getElementById('heart-right');
+            left.className = 'heart left';
+            right.className = 'heart right';
+        }
+
+        function moveHeartsTogether() {
+            const left = document.getElementById('heart-left');
+            const right = document.getElementById('heart-right');
+            left.className = 'heart moving';
+            right.className = 'heart moving';
+            setTimeout(() => {
+                left.className = 'heart together';
+                right.className = 'heart together';
+            }, 600);
+        }
+
+        // ─── REMINDERS ───
+        const reminders = [
+            "Drink some water. 💧",
+            "Unclench your jaw.",
+            "Drop your shoulders.",
+            "Take a slow breath.",
+            "Put your phone down for a minute if you need to.",
+            "You don't have to reply to anyone right now.",
+            "You're doing enough.",
+            "This moment is all that exists right now."
+        ];
+        let reminderIndex = 0;
+
+        function showRandomReminder() {
+            const el = document.getElementById('reminder-text');
+            const r = reminders[Math.floor(Math.random() * reminders.length)];
+            el.textContent = r;
+            el.style.animation = 'none';
+            setTimeout(() => el.style.animation = 'fadeUp 0.6s ease forwards', 10);
+        }
+
+        // ─── SLEEP ───
+        function triggerSleep() {
+            const overlay = document.getElementById('sleep-overlay');
+            overlay.classList.add('active');
+            setTimeout(() => {
+                overlay.style.opacity = '1';
+            }, 100);
+            // slowly dim everything
+            document.getElementById('ui').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('ui').style.opacity = '0.1';
+            }, 3000);
+        }
+
+        // ─── SECRET ───
+        let secretRevealed = false;
+
+        function revealSecret() {
+            if (secretRevealed) return;
+            secretRevealed = true;
+            const star = document.getElementById('secret-star');
+            star.textContent = '❤️';
+            star.style.opacity = '0.8';
+            star.style.fontSize = '1.6rem';
+            // show secret message
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                    position: fixed; top:0; left:0; width:100%; height:100%;
+                    background: rgba(10,10,18,0.92); backdrop-filter:blur(12px);
+                    display:flex; align-items:center; justify-content:center;
+                    z-index:300; flex-direction:column; padding:40px;
+                    animation: screenFade 0.6s ease forwards;
+                `;
+            modal.innerHTML = `
+                    <div style="max-width:500px; text-align:center;">
+                        <p style="font-size:1.2rem; line-height:2; font-family:'Segoe UI',sans-serif; font-weight:300; opacity:0.8;">
+                            i made this because i can't always be there physically to hug you when you're having a difficult day.
+                            <br><br>
+                            so i made a little place you can come to whenever you need somewhere quiet.
+                            <br><br>
+                            if you're reading this right now:
+                            <br><br>
+                            <strong style="color:#d4b8ff; font-size:1.8rem;">i love you.</strong>
+                            <br><br>
+                            <span style="opacity:0.4;">now stop looking at the website and go rest. 😭❤️</span>
+                        </p>
+                        <button class="btn btn-small" onclick="this.parentElement.parentElement.remove()" style="margin-top:30px;">close</button>
+                    </div>
+                `;
+            document.body.appendChild(modal);
+        }
+
+        // ─── AMBIENT (placeholder) ───
+        document.querySelectorAll('.ambient-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.ambient-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                // visual feedback
+            });
+        });
+
+        // ─── VOLUME SLIDER ───
+        document.getElementById('volume-slider').addEventListener('input', function(e) {
+            // placeholder for actual audio
+        });
+
+        // ─── CANVAS STARS ───
+        (function initStars() {
+            const canvas = document.createElement('canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            document.getElementById('canvas-container').appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+
+            const stars = [];
+            const count = 180;
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.2 + 0.3,
+                    a: Math.random() * 0.6 + 0.2,
+                    speed: Math.random() * 0.003 + 0.001
+                });
+            }
+
+            function drawStars(time) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(s => {
+                    const flicker = 0.6 + 0.4 * Math.sin(time * s.speed + s.x);
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(220, 220, 255, ${s.a * flicker * 0.7})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(drawStars);
+            }
+            drawStars(0);
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        })();
+
+        console.log('🌙 "You Don\'t Have To Be Okay" — built with love.');
+    </script>
+</body>
+</html>
